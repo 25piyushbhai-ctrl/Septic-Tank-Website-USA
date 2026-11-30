@@ -10,7 +10,7 @@ export function Footer() {
   const telHref = formatTelHref(clientConfig.phoneNumber);
   const currentYear = new Date().getFullYear();
 
-  const trustLineParts = [`Licensed & Insured in ${clientConfig.state}`];
+  const trustLineParts: string[] = [];
   if (clientConfig.licenseNumber) {
     trustLineParts.push(clientConfig.licenseNumber);
   }
@@ -23,33 +23,34 @@ export function Footer() {
     { label: 'Facebook', href: clientConfig.socialLinks?.facebook },
     { label: 'Instagram', href: clientConfig.socialLinks?.instagram },
     { label: 'Yelp', href: clientConfig.socialLinks?.yelp },
+    { label: 'Google Reviews', href: clientConfig.googleReviewsUrl },
   ].filter((item): item is { label: string; href: string } =>
     Boolean(item.href && item.href.trim())
   );
 
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-0">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand & Credentials */}
           <div className="lg:col-span-4 space-y-4">
             <BrandLogo inverted />
             <p className="text-sm leading-relaxed text-slate-300 max-w-sm">
-              Reliable regional septic tank pumping, 24/7 emergency backup
-              repair, drain field service, and septic inspections serving{' '}
+              Septic tank pumping, emergency backup repair, drain field service,
+              and septic inspections serving{' '}
               {clientConfig.city} and {clientConfig.county}
               {clientConfig.yearsInBusiness
                 ? ` for ${clientConfig.yearsInBusiness} years.`
                 : '.'}
             </p>
             <div className="pt-2 space-y-2 text-xs text-slate-300">
-              <div className="flex items-start gap-2">
+              {trustLineParts.length > 0 && <div className="flex items-start gap-2">
                 <ShieldCheck
                   className="h-4 w-4 text-sky-400 shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <span>{trustLineParts.join(' · ')}</span>
-              </div>
+              </div>}
               <div className="flex items-start gap-2">
                 <Clock
                   className="h-4 w-4 text-sky-400 shrink-0 mt-0.5"
@@ -87,9 +88,9 @@ export function Footer() {
 
           {/* Core Services */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold text-white tracking-wide mb-4">
+            <h2 className="text-sm font-semibold text-white tracking-wide mb-4">
               Core Services
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm">
               {SERVICES.map((service) => (
                 <li key={service.id}>
@@ -106,9 +107,9 @@ export function Footer() {
 
           {/* Service Areas */}
           <div className="lg:col-span-2">
-            <h3 className="text-sm font-semibold text-white tracking-wide mb-4">
+            <h2 className="text-sm font-semibold text-white tracking-wide mb-4">
               Areas Served
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               {clientConfig.serviceAreas.map((area) => (
                 <li key={area.name} className="flex items-center gap-2">
@@ -124,9 +125,9 @@ export function Footer() {
 
           {/* Dispatch & Direct Contact */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold text-white tracking-wide mb-4">
-              24/7 Dispatch Desk
-            </h3>
+            <h2 className="text-sm font-semibold text-white tracking-wide mb-4">
+              Contact
+            </h2>
             <div className="space-y-3 text-sm">
               <a
                 href={telHref}
@@ -148,9 +149,9 @@ export function Footer() {
               <div className="pt-2">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-[#EA580C]"
+                  className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 focus-visible:ring-[#EA580C]"
                 >
-                  Request Instant Estimate
+                  Contact Us
                 </Link>
               </div>
             </div>
@@ -179,7 +180,7 @@ export function Footer() {
               href="/contact"
               className="hover:text-white transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
             >
-              Emergency Dispatch
+              Contact
             </Link>
             <Link
               href="/privacy"

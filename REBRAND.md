@@ -23,7 +23,7 @@ Replace the required fields:
 
 Edit the `serviceAreas` array. Each entry includes:
 
-- `name`, `zipCodes`, `etaMinutes`, `insight`, `mapX` (`0–100`), `mapY` (`0–100`), and optional `station`
+- `name`, `zipCodes`, `insight`, `mapX` (`0–100`), `mapY` (`0–100`), and optional `etaMinutes` and `station`
 - **Verify every ZIP code and ETA** with the client before going live.
 
 ## 3. Set Real Optional Trust & Stats (Never Invent Facts)
@@ -35,7 +35,7 @@ Leave any unverified optional field empty (`""`, `undefined`, or `[]`)—the UI 
 - `insuranceCoverage` (e.g. `"$2M General Liability & Workers’ Comp"`)
 - `founderName`
 - `complianceBadges` (e.g. `["State Registered Septic Contractor"]` — never claim certifications unless verified)
-- `stateNote` (optional short local soil/groundwater sentence shown in the Tank Sizing Calculator)
+- `stateNote` (optional local context shown beneath the FAQ)
 - `socialLinks` (`facebook`, `instagram`, `googleBusiness`, `yelp`)
 
 ## 4. Replace Reviews & Google Rating
@@ -52,11 +52,11 @@ Leave any unverified optional field empty (`""`, `undefined`, or `[]`)—the UI 
 
 ## 6. Switch From Demo Mode to Production
 
-- Keep `demoMode: true` while sending preview links to prospects (enables the top preview ribbon, `noindex, nofollow` robots tags, sample captions, and client-side demo confirmation notes).
+- Keep `demoMode: true` while sending preview links to prospects (enables the top preview ribbon, `noindex, nofollow` robots tags, and illustrative-photo captions).
 - Before launch:
   1. Set `demoMode: false`.
-  2. Connect form/assistant submissions to the client's CRM, email, or webhook handler if desired.
-  3. Review `/privacy` and `/terms` copy with the client.
+  2. Verify the services, hours, contact details, and every claim with the client.
+  3. Provide and review business-specific `/privacy` and `/terms` policies before publication.
 
 ## 7. Verify Zero Hardcoded Leftovers & Build Cleanly
 
@@ -65,3 +65,21 @@ npm test
 npm run lint
 npm run build
 ```
+
+## Prospect personalization (five steps)
+
+1. Enter the prospect's exact business name.
+2. Replace the phone number with their verified number.
+3. Enter their verified business address.
+4. Add their real Google rating and at least three real reviews, with permission (otherwise leave blank).
+5. Replace the illustrative images with their own photos and accurate captions.
+
+## Pin placement and image preparation
+
+The contact map is a **stylized diagram**, not a geographic map. `mapX` is the horizontal percentage from the left edge and `mapY` is the vertical percentage from the top (0–100). Place nearby communities proportionally, keep pins comfortably inside the edges (roughly 15–85), and check for label overlap at mobile widths. `etaMinutes` and `station` are optional; only enter verified values. Verify ZIP codes, service areas and all area descriptions.
+
+Use WebP files under 150 KB: hero at most 1600 px wide and all other images at most 1200 px. Set `photos.hero`, `about`, `clean`, `camera`, `pumpout`, `drainField`, the corresponding `photos.alt` descriptions, and each gallery slot. The default gallery uses distinct crops of the truck and riser to avoid displaying the identical file twice on the home page. Use descriptive titles/captions, and check the crop and subject position on mobile. Empty photo paths display placeholders; remove gallery entries you do not need.
+
+Set `enabledServices` to only services the company actually offers. Optional `guarantees`, `serviceWarranties` (keyed by service ID), `paymentMethods`, `complianceBadges`, `maintenancePlan`, `faqs`, `socialLinks`, and `googleReviewsUrl` are configured in the same file. Populate claims only after verification. `stateNote` is optional and appears beneath the FAQs.
+
+This is a front-end-only preview: the contact/help controls do not submit a booking or dispatch request. Call and email links open the visitor's own phone or email app. Provide business-specific legal policies and verify hours, services, and all content before publication.

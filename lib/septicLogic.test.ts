@@ -78,7 +78,7 @@ test('active clientConfig satisfies required schema shape', () => {
   for (const area of clientConfig.serviceAreas) {
     assert.ok(area.name.trim().length > 0);
     assert.ok(area.zipCodes.trim().length > 0);
-    assert.equal(typeof area.etaMinutes, 'number');
+    if (area.etaMinutes !== undefined) assert.equal(typeof area.etaMinutes, 'number');
     assert.ok(area.insight.trim().length > 0);
     assert.equal(typeof area.mapX, 'number');
     assert.equal(typeof area.mapY, 'number');
@@ -233,4 +233,14 @@ test('dispatch chatbot omits fake ticket and 10-minute promise when demoMode is 
   assert.equal(lastMsg.meta?.ticketId, undefined);
   assert.ok(lastMsg.text.includes(DEMO_DISPATCH_NOTICE));
   assert.equal(lastMsg.text.includes('within 10 minutes'), false);
+});
+
+test('optional service promises are empty unless supplied in config', async () => {
+  const { getServices, getComparisonRows } = await import('./siteData');
+  const bare: ClientConfig = { ...TEST_CONFIG, guarantees: [], serviceWarranties: {} };
+  assert.ok(getServices(bare).every(service => !service.warranty));
+  assert.deepEqual(getComparisonRows(bare), []);
+  const configured: ClientConfig = { ...bare, guarantees: ['Verified commitment'], serviceWarranties: { 'septic-pumping': 'Verified warranty' } };
+  assert.equal(getServices(configured).find(service => service.id === 'septic-pumping')?.warranty, 'Verified warranty');
+  assert.equal(getComparisonRows(configured)[0].us, 'Verified commitment');
 });

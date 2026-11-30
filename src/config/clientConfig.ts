@@ -1,7 +1,7 @@
 export interface ServiceAreaConfig {
   name: string;
   zipCodes: string;
-  etaMinutes: number;
+  etaMinutes?: number;
   insight: string;
   mapX: number;
   mapY: number;
@@ -27,6 +27,9 @@ export interface ClientPhotos {
   about: string;
   clean: string;
   camera: string;
+  alt?: Partial<Record<'hero' | 'about' | 'clean' | 'camera' | 'pumpout' | 'drainField', string>>;
+  pumpout?: string;
+  drainField?: string;
   gallery: GalleryPhotoSlot[];
 }
 
@@ -67,6 +70,12 @@ export interface ClientConfig {
   insuranceCoverage?: string;
   founderName?: string;
   complianceBadges?: string[];
+  paymentMethods?: string[];
+  enabledServices?: import('@/lib/septicLogic').ServiceId[];
+  guarantees?: string[];
+  serviceWarranties?: Partial<Record<import('@/lib/septicLogic').ServiceId, string>>;
+  maintenancePlan?: { title: string; priceText: string; bullets: string[] };
+  faqs?: { question: string; answer: string }[];
   socialLinks?: SocialLinks;
   stateNote?: string;
 
@@ -97,8 +106,6 @@ export const clientConfig: ClientConfig = {
     {
       name: 'Ocala',
       zipCodes: '34470, 34471, 34474, 34476, 34480',
-      etaMinutes: 35,
-      station: 'Central Dispatch Yard',
       insight:
         'Full residential and commercial septic service across central neighborhoods, equestrian estates, and newer subdivisions.',
       mapX: 50,
@@ -107,8 +114,6 @@ export const clientConfig: ClientConfig = {
     {
       name: 'Belleview',
       zipCodes: '34420, 34421',
-      etaMinutes: 40,
-      station: 'South Corridor Unit',
       insight:
         'Routine tank pumping, riser installations, and drain field troubleshooting for residential lots along the US-441 corridor.',
       mapX: 56,
@@ -117,8 +122,6 @@ export const clientConfig: ClientConfig = {
     {
       name: 'Silver Springs',
       zipCodes: '34488, 34489',
-      etaMinutes: 42,
-      station: 'East Corridor Unit',
       insight:
         'Preventive septic maintenance, camera scoping, and inspection reports for properties along SR-40 and surrounding neighborhoods.',
       mapX: 74,
@@ -127,8 +130,6 @@ export const clientConfig: ClientConfig = {
     {
       name: 'Dunnellon',
       zipCodes: '34431, 34432, 34433',
-      etaMinutes: 48,
-      station: 'West County Unit',
       insight:
         'Extended-reach vacuum pumping, lift-station service, and real estate septic inspections for rural and river-corridor properties.',
       mapX: 22,
@@ -138,20 +139,16 @@ export const clientConfig: ClientConfig = {
       name: 'Summerfield',
       // TODO: Verify Summerfield Marion County ZIP codes (34491, 34492) with client before launch
       zipCodes: '34491, 34492',
-      etaMinutes: 44,
-      station: 'South Basin Crew',
       insight:
-        'Same-day residential pumping, baffle inspections, and drain field diagnostics throughout southern Marion County communities.',
+        'Residential septic service throughout southern Marion County communities.',
       mapX: 52,
       mapY: 76,
     },
     {
       name: 'The Villages',
       zipCodes: '32159, 32162, 32163',
-      etaMinutes: 45,
-      station: 'South Basin Crew',
       insight:
-        'Clean-yard septic service, camera inspections, and prompt real estate inspection reporting for surrounding properties.',
+        'Septic service for surrounding residential properties.',
       mapX: 68,
       mapY: 84,
     },
@@ -165,112 +162,57 @@ export const clientConfig: ClientConfig = {
   emergencyHours: '24/7/365 Emergency Dispatch',
   timezone: 'America/New_York',
 
+  // Fill ONLY with the prospect's real numbers.
   // Optional Metrics & Trust Details (leave empty to hide automatically)
-  yearsInBusiness: '18+',
+  yearsInBusiness: '',
   foundedYear: '',
-  googleRating: '4.9',
-  reviewCount: '140+',
+  googleRating: '',
+  reviewCount: '',
   googleReviewsUrl: '',
-  tanksPumped: '2,500+',
-  crewCount: '2 Vacuum Crews',
-  avgEmergencyEtaMinutes: 45,
+  tanksPumped: '',
+  crewCount: '',
+  avgEmergencyEtaMinutes: undefined,
   licenseNumber: '',
   insuranceCoverage: '',
   founderName: '',
   complianceBadges: [],
-  socialLinks: {},
-  stateNote:
-    'Routine pumping protects local drain fields from premature clogging and helps safeguard regional groundwater.',
-
-  // Sample Reviews (replace with client's real Google reviews before launch)
-  reviews: [
-    {
-      author: 'Patricia & Robert H.',
-      area: 'Ocala',
-      service: '24/7 Emergency Backup Repair',
-      rating: 5,
-      quote:
-        'Our master bath backed up on a Sunday evening. Their technician arrived quickly, pumped the tank, replaced a failed lift-station float, and charged the exact flat rate quoted upfront.',
-    },
-    {
-      author: 'David & Michelle K.',
-      area: 'Belleview',
-      service: 'Septic Tank Pumping',
-      rating: 5,
-      quote:
-        'We were worried a heavy pump truck would tear up our lawn. The crew used protective mats, located the access lid cleanly, and left our backyard looking neat and untouched.',
-    },
-    {
-      author: 'Sandra W.',
-      area: 'Silver Springs',
-      service: 'Real Estate Septic Inspection',
-      rating: 5,
-      quote:
-        'Clear, thorough inspection with photos and an easy-to-read summary delivered the same day. Made our closing process smooth with zero last-minute surprises.',
-    },
-    {
-      author: 'Thomas R.',
-      area: 'Dunnellon',
-      service: 'Drain Field Repair',
-      rating: 5,
-      quote:
-        'Instead of pushing a full replacement right away, they ran a camera first, found a root blockage at the distribution box, and repaired it cleanly in a single day.',
-    },
-    {
-      author: 'Evelyn & Gary L.',
-      area: 'Summerfield',
-      service: 'Sewer Line Camera Inspection',
-      rating: 5,
-      quote:
-        'Seeing the live video of our sewer line took all the guesswork out of the repair. Polite, uniformed technicians and honest communication from the first phone call.',
-    },
-    {
-      author: 'Carlos M.',
-      area: 'The Villages',
-      service: 'Commercial Grease Trap Cleaning',
-      rating: 5,
-      quote:
-        'They service our exterior grease trap early before opening hours and send clean service documentation right away. Reliable, punctual, and easy to work with.',
-    },
+  paymentMethods: [],
+  // Confirm offered services with the prospect; remove any they do not provide.
+  enabledServices: ['septic-pumping', 'emergency-backup', 'drain-field', 'real-estate-inspection', 'grease-trap', 'camera-inspection'],
+  guarantees: [],
+  serviceWarranties: {},
+  maintenancePlan: undefined,
+  faqs: [
+    { question: 'How often should a septic tank be pumped?', answer: 'The right interval depends on tank size, household size and water use. A septic professional can assess your system and recommend a schedule.' },
+    { question: 'What are signs of a septic problem?', answer: 'Slow drains, gurgling, sewage odors, backups or wet ground near the drain field can signal a problem. Stop using water if sewage is backing up and call for help.' },
+    { question: 'What should I do during a sewage backup?', answer: 'Stop using water, do not flush, keep children and pets away from sewage, and call a septic professional. Avoid contact with contaminated water.' },
+    { question: 'Can I flush wipes or grease?', answer: 'Avoid flushing wipes, even those labeled flushable, and keep grease out of drains. They can clog pipes and interfere with your system.' },
+    { question: 'How can I protect my drain field?', answer: 'Keep vehicles and heavy equipment off the field, direct roof and surface water away, and avoid planting deep-rooted trees nearby.' },
+    { question: 'Where is my septic tank?', answer: 'Property records or an existing site plan may help locate it. A septic professional can help find the tank if its location is unknown.' },
+    { question: 'What happens during a septic inspection?', answer: 'An inspection can assess accessible system components and signs of problems. Ask the inspector what is included and whether any records or access are needed.' },
   ],
+  socialLinks: {},
+  stateNote: '',
 
-  // Local Photo Slots (empty string = clean neutral SVG placeholder)
+  // Add only real reviews with permission.
+  reviews: [],
+
+  // Empty strings show a placeholder; replace demo images with the client's own photos.
   photos: {
-    hero: '/images/hero-fleet.webp',
-    about: '',
+    alt: { hero: 'Septic vacuum truck with tank', about: 'Technician standing in front of a vacuum truck', clean: 'Residential lawn with a flush septic riser', camera: 'Sewer inspection camera and monitor', pumpout: 'Technician pumping a septic tank', drainField: 'Drain field installation with excavator and technician' },
+    hero: '/images/vacuum-truck.webp',
+    about: '/images/technician.webp',
     clean: '/images/clean-yard.webp',
     camera: '/images/camera-inspection.webp',
+    pumpout: '/images/pumpout.webp',
+    drainField: '/images/drain-field.webp',
     gallery: [
-      {
-        src: '/images/hero-fleet.webp',
-        title: 'Commercial Vacuum Fleet',
-        caption: 'Clean, modern vacuum service trucks maintained for residential driveways.',
-      },
-      {
-        src: '/images/clean-yard.webp',
-        title: 'Clean-Yard Riser Access',
-        caption: 'Careful turf protection and flush riser installations that keep lawns tidy.',
-      },
-      {
-        src: '/images/camera-inspection.webp',
-        title: 'HD Fiber-Optic Diagnostics',
-        caption: 'Precision video scoping and electronic locating without unnecessary digging.',
-      },
-      {
-        src: '',
-        title: 'On-Site Crew Team',
-        caption: 'Replace this slot with a real photo of your local crew and lead technicians.',
-      },
-      {
-        src: '',
-        title: 'Drain Field Installation',
-        caption: 'Replace this slot with a recent drain field or distribution box project.',
-      },
-      {
-        src: '',
-        title: 'Commercial Grease Service',
-        caption: 'Replace this slot with commercial interceptor or pump-truck equipment.',
-      },
+      { src: '/images/vacuum-truck-gallery.webp', title: 'Septic vacuum truck', caption: 'A vacuum truck equipped with a septic tank.' },
+      { src: '/images/pumpout.webp', title: 'Septic tank pump-out', caption: 'A technician pumps a residential septic tank.' },
+      { src: '/images/drain-field.webp', title: 'Drain field installation', caption: 'Drain field lines being installed in a yard.' },
+      { src: '/images/clean-yard-gallery.webp', title: 'Septic riser access', caption: 'A flush septic riser in a residential lawn.' },
+      { src: '/images/camera-inspection.webp', title: 'Sewer camera inspection', caption: 'Camera inspection equipment and monitor.' },
+      { src: '/images/technician.webp', title: 'Septic technician', caption: 'A technician standing in front of a vacuum truck.' },
     ],
   },
 };

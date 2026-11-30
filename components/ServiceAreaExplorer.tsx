@@ -23,7 +23,7 @@ export function ServiceAreaExplorer() {
       {/* Interactive Area Selector */}
       <div
         className="lg:col-span-5 space-y-2.5"
-        role="tablist"
+        role="group"
         aria-label="Service Areas"
       >
         {areas.map((area) => {
@@ -32,8 +32,7 @@ export function ServiceAreaExplorer() {
             <button
               key={area.name}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => setSelectedName(area.name)}
               className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all duration-150 flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
                 isActive
@@ -52,13 +51,13 @@ export function ServiceAreaExplorer() {
                   {area.name}
                 </span>
               </span>
-              <span
+              {area.etaMinutes != null && area.etaMinutes > 0 && <span
                 className={`font-mono text-xs shrink-0 tabular-nums ${
                   isActive ? 'text-sky-300' : 'text-slate-600'
                 }`}
               >
                 ~{area.etaMinutes} min ETA
-              </span>
+              </span>}
             </button>
           );
         })}
@@ -66,7 +65,7 @@ export function ServiceAreaExplorer() {
 
       {/* Selected Area Detail Panel */}
       <div
-        role="tabpanel"
+        role="region"
         aria-label={`${selected.name} dispatch coverage details`}
         className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6"
       >
@@ -79,12 +78,12 @@ export function ServiceAreaExplorer() {
               {selected.name} Septic Dispatch
             </h3>
           </div>
-          <div className="text-left sm:text-right">
+          {selected.etaMinutes != null && selected.etaMinutes > 0 && <div className="text-left sm:text-right">
             <p className="text-xs text-slate-600">Average Emergency ETA</p>
             <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {selected.etaMinutes} min
             </p>
-          </div>
+          </div>}
         </div>
 
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">

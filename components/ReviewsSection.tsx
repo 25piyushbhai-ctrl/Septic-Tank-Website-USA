@@ -8,7 +8,7 @@ export function ReviewsSection() {
   const reviews = clientConfig.reviews;
   const [selectedArea, setSelectedArea] = useState<string>('All');
 
-  if (!reviews || reviews.length === 0) {
+  if ((!reviews || reviews.length === 0) && !clientConfig.googleReviewsUrl?.trim()) {
     return null;
   }
 
@@ -41,7 +41,7 @@ export function ReviewsSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedArea(area)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
+                  className={`px-3.5 py-2 min-h-[44px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
                     active
                       ? 'bg-white text-slate-950 shadow-2xs'
                       : 'text-slate-700 hover:text-slate-950'
@@ -97,7 +97,7 @@ export function ReviewsSection() {
       </div>
 
       {/* Demo Disclaimer */}
-      {clientConfig.demoMode && (
+      {clientConfig.demoMode && reviews.length > 0 && (
         <p className="text-xs font-medium text-slate-600">
           Sample reviews. Will be replaced with your real Google reviews.
         </p>
