@@ -16,6 +16,7 @@ export interface ChatMessage {
   timestamp: string;
   meta?: {
     ticketId?: string;
+    isDemo?: boolean;
     estimateLabel?: string;
     serviceTitle?: string;
     location?: string;
@@ -42,6 +43,9 @@ export interface QuickReplyOption {
   serviceId?: ServiceId;
   urgency?: UrgencyOption;
 }
+
+export const DEMO_DISPATCH_NOTICE =
+  'Demo mode: this request is not sent. After launch it goes straight to dispatch.';
 
 export const TOPIC_QUICK_REPLIES: QuickReplyOption[] = [
   {
@@ -130,19 +134,39 @@ function inferServiceFromText(input: string): {
   ) {
     return { serviceId: 'emergency-backup', topicLabel: 'Emergency Backup' };
   }
-  if (lower.includes('real estate') || lower.includes('inspect') || lower.includes('buying') || lower.includes('selling')) {
-    return { serviceId: 'real-estate-inspection', topicLabel: 'Real Estate Inspection' };
+  if (
+    lower.includes('real estate') ||
+    lower.includes('inspect') ||
+    lower.includes('buying') ||
+    lower.includes('selling')
+  ) {
+    return {
+      serviceId: 'real-estate-inspection',
+      topicLabel: 'Real Estate Inspection',
+    };
   }
-  if (lower.includes('drain field') || lower.includes('leach') || lower.includes('soggy')) {
+  if (
+    lower.includes('drain field') ||
+    lower.includes('leach') ||
+    lower.includes('soggy')
+  ) {
     return { serviceId: 'drain-field', topicLabel: 'Drain Field Repair' };
   }
   if (lower.includes('grease')) {
     return { serviceId: 'grease-trap', topicLabel: 'Grease Trap Cleaning' };
   }
   if (lower.includes('camera') || lower.includes('scope')) {
-    return { serviceId: 'camera-inspection', topicLabel: 'Sewer Line Camera Inspection' };
+    return {
+      serviceId: 'camera-inspection',
+      topicLabel: 'Sewer Line Camera Inspection',
+    };
   }
-  if (lower.includes('price') || lower.includes('cost') || lower.includes('quote') || lower.includes('ballpark')) {
+  if (
+    lower.includes('price') ||
+    lower.includes('cost') ||
+    lower.includes('quote') ||
+    lower.includes('ballpark')
+  ) {
     return { serviceId: 'septic-pumping', topicLabel: 'Get Ballpark Price' };
   }
   return { serviceId: 'septic-pumping', topicLabel: 'Schedule Tank Pumping' };
@@ -160,7 +184,12 @@ function inferUrgencyFromText(input: string): UrgencyOption {
   ) {
     return 'emergency-now';
   }
-  if (lower.includes('24') || lower.includes('slow') || lower.includes('tomorrow') || lower.includes('odor')) {
+  if (
+    lower.includes('24') ||
+    lower.includes('slow') ||
+    lower.includes('tomorrow') ||
+    lower.includes('odor')
+  ) {
     return 'within-24h';
   }
   return 'routine-schedule';
@@ -178,9 +207,9 @@ export function getQuickRepliesForStep(
   }
   if (state.step === 'location') {
     return config.serviceAreas.map((area) => ({
-      id: `area-${area.toLowerCase().replace(/\s+/g, '-')}`,
-      label: area,
-      value: area,
+      id: `area-${area.name.toLowerCase().replace(/\s+/g, '-')}`,
+      label: area.name,
+      value: area.name,
     }));
   }
   return [];
@@ -190,7 +219,11 @@ export function processBotInput(
   state: DispatchBotState,
   rawInput: string,
   config: ClientConfig,
-  options?: { serviceId?: ServiceId; urgency?: UrgencyOption; ticketSeed?: number }
+  options?: {
+    serviceId?: ServiceId;
+    urgency?: UrgencyOption;
+    ticketSeed?: number;
+  }
 ): DispatchBotState {
   const trimmed = rawInput.trim();
   if (!trimmed) return state;
@@ -202,12 +235,14 @@ export function processBotInput(
     timestamp: formatTime(),
   };
 
-  // Step 0 -> Step 1 (Topic selected -> ask Urgency)
   if (state.step === 'topic') {
     const inferred = inferServiceFromText(trimmed);
     const serviceId = options?.serviceId ?? inferred.serviceId;
     const topicLabel = options?.serviceId ? trimmed : inferred.topicLabel;
-    const estimate = calculateEstimateRange({ serviceId, urgency: 'within-24h' });
+    const estimate = calculateEstimateRange({
+      serviceId,
+      urgency: 'within-24h',
+    });
 
     const priceLead =
       topicLabel === 'Get Ballpark Price'
@@ -230,7 +265,6 @@ export function processBotInput(
     };
   }
 
-  // Step 1 -> Step 2 (Urgency -> ask Location)
   if (state.step === 'urgency') {
     const urgency = options?.urgency ?? inferUrgencyFromText(trimmed);
     const botMsg: ChatMessage = {
@@ -249,12 +283,11 @@ export function processBotInput(
     };
   }
 
-  // Step 2 -> Step 3 (Location -> ask Phone)
   if (state.step === 'location') {
     const botMsg: ChatMessage = {
       id: `b-${state.messages.length + 2}`,
       sender: 'bot',
-      text: `Great — we have crews active near ${trimmed}. Step 3 of 3: What is the best phone number for our on-call technician to text or call with your exact flat-rate quote & ETA?`,
+      text: `Great — we serve ${trimmed}. Step 3 of 3: What is the best phone number for our team to text or call with your flat-rate quote?`,
       timestamp: formatTime(),
     };
 
@@ -266,14 +299,13 @@ export function processBotInput(
     };
   }
 
-  // Step 3 -> Confirmed (Validate phone -> priority dispatch alert)
   if (state.step === 'phone') {
     const phoneCheck = validatePhone(trimmed);
     if (!phoneCheck.valid) {
       const botMsg: ChatMessage = {
         id: `b-${state.messages.length + 2}`,
         sender: 'bot',
-        text: `Please enter a valid 10-digit phone number (for example, ${config.phoneNumber}) so our on-call technician can reach you right away.`,
+        text: `Please enter a valid 10-digit phone number (for example, ${config.phoneNumber}) so our dispatch team can reach you.`,
         timestamp: formatTime(),
       };
       return {
@@ -286,15 +318,22 @@ export function processBotInput(
       serviceId: state.serviceId,
       urgency: state.urgency,
     });
-    const ticketId = generateDispatchTicket(config.city, options?.ticketSeed);
+    const ticketId = config.demoMode
+      ? null
+      : generateDispatchTicket(config.city, options?.ticketSeed);
+
+    const confirmationText = config.demoMode
+      ? `Thanks! Here is a preview of the dispatch request for ${state.location ?? config.city}. ${DEMO_DISPATCH_NOTICE}`
+      : `Got it! Our on-call technician in ${config.city} has received your priority dispatch alert and will text or call you shortly.`;
 
     const botMsg: ChatMessage = {
       id: `b-${state.messages.length + 2}`,
       sender: 'bot',
-      text: `Got it! Our on-call technician in ${config.city} has received your priority dispatch alert and will text/call you within 10 minutes.`,
+      text: confirmationText,
       timestamp: formatTime(),
       meta: {
-        ticketId,
+        ticketId: ticketId ?? undefined,
+        isDemo: config.demoMode,
         estimateLabel: estimate.label,
         serviceTitle: state.selectedTopic ?? 'Septic Service',
         location: state.location ?? config.city,
@@ -311,11 +350,14 @@ export function processBotInput(
     };
   }
 
-  // Already confirmed — answer follow-ups helpfully
+  const followUpText = config.demoMode
+    ? `${DEMO_DISPATCH_NOTICE} You can call ${config.phoneNumber} or restart the preview below.`
+    : `Your request${state.ticketId ? ` (#${state.ticketId})` : ''} is with our ${config.city} dispatch desk. For immediate voice support, call ${config.phoneNumber} or start a new request below.`;
+
   const botMsg: ChatMessage = {
     id: `b-${state.messages.length + 2}`,
     sender: 'bot',
-    text: `Your priority ticket (${state.ticketId}) is already with our ${config.city} dispatch desk. For immediate voice support right now, call ${config.phoneNumber} or start a new request below.`,
+    text: followUpText,
     timestamp: formatTime(),
   };
 

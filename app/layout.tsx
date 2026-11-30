@@ -25,20 +25,26 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-const siteTitle = `${clientConfig.companyName} | 24/7 Septic Pumping & Emergency Repair in ${clientConfig.city}`;
-const siteDescription = `Licensed, bonded & insured septic tank pumping, 24/7 emergency backup repair, drain field installation, and real estate septic inspections in ${clientConfig.city} and ${clientConfig.county}. Call ${clientConfig.phoneNumber}.`;
+const defaultTitle = `${clientConfig.companyName} | 24/7 Septic Pumping & Repair in ${clientConfig.city}`;
+const siteDescription = `Licensed & insured septic tank pumping, 24/7 emergency backup repair, drain field installation, and real estate septic inspections in ${clientConfig.city} and ${clientConfig.county}. Call ${clientConfig.phoneNumber}.`;
 
 export const metadata: Metadata = {
-  title: siteTitle,
+  title: {
+    template: `%s | ${clientConfig.companyName}`,
+    default: defaultTitle,
+  },
   description: siteDescription,
+  robots: clientConfig.demoMode
+    ? { index: false, follow: false }
+    : { index: true, follow: true },
   openGraph: {
-    title: siteTitle,
+    title: defaultTitle,
     description: siteDescription,
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: siteTitle,
+    title: defaultTitle,
     description: siteDescription,
   },
 };

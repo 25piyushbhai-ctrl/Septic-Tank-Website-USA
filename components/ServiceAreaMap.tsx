@@ -3,11 +3,14 @@
 import React, { useState } from 'react';
 import { MapPin, Truck } from 'lucide-react';
 import clientConfig from '@/src/config/clientConfig';
-import { getAreaCoverageList } from '@/lib/siteData';
 
 export function ServiceAreaMap() {
-  const areas = getAreaCoverageList();
+  const areas = clientConfig.serviceAreas;
   const [activeArea, setActiveArea] = useState(areas[0]);
+
+  if (!areas || areas.length === 0 || !activeArea) {
+    return null;
+  }
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
@@ -16,18 +19,17 @@ export function ServiceAreaMap() {
           <h3 className="font-display text-base font-bold text-slate-900">
             {clientConfig.county} Service Territory Map
           </h3>
-          <p className="text-xs text-slate-500">
-            Select a pin to view local dispatch station & average ETA
+          <p className="text-xs text-slate-600">
+            Select a pin to view local dispatch coverage &amp; average ETA
           </p>
         </div>
         <span className="font-mono text-xs font-semibold text-sky-700 tabular-nums shrink-0">
-          35-Mile Radius
+          {areas.length} Areas
         </span>
       </div>
 
       {/* Stylized Interactive Regional Map Canvas */}
       <div className="relative h-72 w-full bg-slate-950 overflow-hidden select-none">
-        {/* Clean Cartographic Grid & Highways */}
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -65,7 +67,6 @@ export function ServiceAreaMap() {
             strokeDasharray="1.8 1.8"
             strokeWidth="0.45"
           />
-          {/* Primary regional corridors (I-75 / SR-40 / US-441) */}
           <path
             d="M 38 0 Q 48 42 56 100"
             fill="none"
@@ -115,12 +116,13 @@ export function ServiceAreaMap() {
         <div className="flex items-center gap-2 text-slate-700">
           <Truck className="h-4 w-4 text-sky-600 shrink-0" aria-hidden="true" />
           <span>
-            <strong className="text-slate-900">{activeArea.name}</strong> ·{' '}
-            {activeArea.station}
+            <strong className="text-slate-900">{activeArea.name}</strong>
+            {activeArea.station ? ` · ${activeArea.station}` : ''}
           </span>
         </div>
         <span className="font-mono font-semibold text-slate-900 tabular-nums">
-          Avg ETA: {activeArea.etaMinutes} min · ZIP {activeArea.zipCodes.split(',')[0]}
+          Avg ETA: {activeArea.etaMinutes} min · ZIP{' '}
+          {activeArea.zipCodes.split(',')[0].trim()}
         </span>
       </div>
     </div>

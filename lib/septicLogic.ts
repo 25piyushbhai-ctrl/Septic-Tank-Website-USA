@@ -69,7 +69,7 @@ export function validatePhone(raw: string): {
     return {
       valid: false,
       formatted: trimmed,
-      error: 'Enter a valid 10-digit US phone number (e.g., (352) 555-0194).',
+      error: 'Enter a valid 10-digit US phone number (e.g., (555) 234-5678).',
     };
   }
 
@@ -77,7 +77,10 @@ export function validatePhone(raw: string): {
   return { valid: true, formatted };
 }
 
-export function validateEmail(raw: string, required = false): {
+export function validateEmail(
+  raw: string,
+  required = false
+): {
   valid: boolean;
   error?: string;
 } {
@@ -117,9 +120,12 @@ export function calculateEstimateRange(params: {
   tankSize?: TankSizeOption;
   urgency?: UrgencyOption;
 }): EstimateRangeResult {
-  const base = BASE_SERVICE_PRICES[params.serviceId] ?? BASE_SERVICE_PRICES['septic-pumping'];
+  const base =
+    BASE_SERVICE_PRICES[params.serviceId] ??
+    BASE_SERVICE_PRICES['septic-pumping'];
   const tankDelta =
-    params.serviceId === 'septic-pumping' || params.serviceId === 'emergency-backup'
+    params.serviceId === 'septic-pumping' ||
+    params.serviceId === 'emergency-backup'
       ? TANK_SIZE_DELTAS[params.tankSize ?? 'unknown']
       : 0;
 
@@ -130,8 +136,8 @@ export function calculateEstimateRange(params: {
 
   const emergencyNote =
     params.urgency === 'emergency-now'
-      ? 'Includes priority same-hour dispatch. Exact flat-rate quote confirmed on site before any work starts.'
-      : 'Upfront flat-rate pricing confirmed on site before any hose leaves the truck. Zero hidden digging fees.';
+      ? 'Includes priority urgent dispatch. Exact flat-rate quote confirmed on site before any work starts.'
+      : 'Upfront flat-rate pricing confirmed on site before any work begins. Zero hidden fees.';
 
   return {
     min,
@@ -182,15 +188,36 @@ export function validateEstimateStep(
   return errors;
 }
 
-export function generateDispatchTicket(city: string, seedNumber?: number): string {
-  const prefix = city.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'DSP';
+export function generateDispatchTicket(
+  city: string,
+  seedNumber?: number
+): string {
+  const prefix =
+    city
+      .replace(/[^A-Za-z]/g, '')
+      .slice(0, 3)
+      .toUpperCase() || 'DSP';
   const code = seedNumber ?? Math.floor(1000 + Math.random() * 9000);
   return `${prefix}-${code}`;
 }
 
+export function parseLeadingMetric(value?: string): {
+  numeric: number;
+  suffix: string;
+} | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  const match = trimmed.match(/^(\d[\d,]*)(.*)$/);
+  if (!match) return null;
+  const numeric = Number(match[1].replace(/,/g, ''));
+  if (!Number.isFinite(numeric) || numeric <= 0) return null;
+  return { numeric, suffix: match[2] ?? '' };
+}
+
 export function getTankSizingRecommendation(
   bedrooms: number,
-  householdSize: number
+  householdSize: number,
+  stateNote?: string
 ): {
   recommendedGallons: string;
   pumpIntervalYears: string;
@@ -201,25 +228,25 @@ export function getTankSizingRecommendation(
 
   let gallons = 1000;
   if (clampedBeds <= 2) gallons = 900;
-  else if (clampedBeds === 3) gallons = 1050;
-  else if (clampedBeds === 4) gallons = 1200;
+  else if (clampedBeds === 3) gallons = 1000;
+  else if (clampedBeds === 4) gallons = 1250;
   else gallons = 1500;
 
   let interval = 'Every 3–4 years';
-  if (clampedPeople >= 5 || (clampedPeople >= 4 && gallons <= 1050)) {
+  if (clampedPeople >= 5 || (clampedPeople >= 4 && gallons <= 1000)) {
     interval = 'Every 2–3 years';
-  } else if (clampedPeople <= 2 && gallons >= 1050) {
+  } else if (clampedPeople <= 2 && gallons >= 1000) {
     interval = 'Every 4–5 years';
   }
 
-  const note =
+  const defaultNote =
     clampedPeople >= 5
       ? 'High-occupancy homes benefit from annual effluent filter checks between full pump-outs.'
-      : 'Regular scheduled pumping prevents solids from reaching and clogging your Florida sandy-soil drain field.';
+      : 'Regular scheduled pumping helps prevent solids from reaching and clogging your residential drain field.';
 
   return {
     recommendedGallons: `${gallons.toLocaleString('en-US')} gal`,
     pumpIntervalYears: interval,
-    note,
+    note: stateNote && clampedPeople < 5 ? stateNote : defaultNote,
   };
 }

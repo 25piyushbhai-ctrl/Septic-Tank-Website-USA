@@ -4,20 +4,28 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock, MapPin, Navigation, Phone } from 'lucide-react';
 import clientConfig from '@/src/config/clientConfig';
-import { getAreaCoverageList } from '@/lib/siteData';
 import { formatTelHref } from '@/lib/septicLogic';
 
 export function ServiceAreaExplorer() {
-  const areas = getAreaCoverageList();
+  const areas = clientConfig.serviceAreas;
   const [selectedName, setSelectedName] = useState<string>(
     areas[0]?.name ?? clientConfig.city
   );
+
+  if (!areas || areas.length === 0) {
+    return null;
+  }
+
   const selected = areas.find((a) => a.name === selectedName) ?? areas[0];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Interactive Neighborhood Selector */}
-      <div className="lg:col-span-5 space-y-2.5" role="tablist" aria-label="Service Areas">
+      {/* Interactive Area Selector */}
+      <div
+        className="lg:col-span-5 space-y-2.5"
+        role="tablist"
+        aria-label="Service Areas"
+      >
         {areas.map((area) => {
           const isActive = area.name === selected.name;
           return (
@@ -27,7 +35,7 @@ export function ServiceAreaExplorer() {
               role="tab"
               aria-selected={isActive}
               onClick={() => setSelectedName(area.name)}
-              className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all duration-150 flex items-center justify-between gap-4 cursor-pointer ${
+              className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all duration-150 flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${
                 isActive
                   ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                   : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
@@ -46,7 +54,7 @@ export function ServiceAreaExplorer() {
               </span>
               <span
                 className={`font-mono text-xs shrink-0 tabular-nums ${
-                  isActive ? 'text-sky-300' : 'text-slate-500'
+                  isActive ? 'text-sky-300' : 'text-slate-600'
                 }`}
               >
                 ~{area.etaMinutes} min ETA
@@ -72,7 +80,7 @@ export function ServiceAreaExplorer() {
             </h3>
           </div>
           <div className="text-left sm:text-right">
-            <p className="text-xs text-slate-500">Average Emergency ETA</p>
+            <p className="text-xs text-slate-600">Average Emergency ETA</p>
             <p className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
               {selected.etaMinutes} min
             </p>
@@ -80,21 +88,27 @@ export function ServiceAreaExplorer() {
         </div>
 
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-          {selected.localInsight}
+          {selected.insight}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-              <Navigation className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
-              <span>Assigned Crew Station</span>
+        <div
+          className={`grid grid-cols-1 ${
+            selected.station ? 'sm:grid-cols-2' : ''
+          } gap-4 pt-1`}
+        >
+          {selected.station && (
+            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                <Navigation className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
+                <span>Assigned Crew Station</span>
+              </div>
+              <p className="mt-1.5 text-sm font-semibold text-slate-900">
+                {selected.station}
+              </p>
             </div>
-            <p className="mt-1.5 text-sm font-semibold text-slate-900">
-              {selected.station}
-            </p>
-          </div>
+          )}
           <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
               <Clock className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
               <span>Primary ZIP Codes</span>
             </div>
@@ -107,14 +121,14 @@ export function ServiceAreaExplorer() {
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
             href={`/contact?area=${encodeURIComponent(selected.name)}`}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#EA580C]"
           >
             <span>Schedule Service in {selected.name}</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
           <a
             href={formatTelHref(clientConfig.phoneNumber)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 hover:border-slate-400 bg-white text-slate-900 text-sm font-semibold transition-colors whitespace-nowrap tabular-nums"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 hover:border-slate-400 bg-white text-slate-900 text-sm font-semibold transition-colors whitespace-nowrap tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-600"
           >
             <Phone className="h-4 w-4 text-sky-600 shrink-0" aria-hidden="true" />
             <span>{clientConfig.phoneNumber}</span>

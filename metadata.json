@@ -1,8 +1,0 @@
-{
-  "name": "Ocala Premier Septic & Drain",
-  "description": "Fast, honest 24/7 septic tank pumping, emergency backup repair, drain field installation, and real estate septic inspections in Ocala, FL and Marion County.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}
