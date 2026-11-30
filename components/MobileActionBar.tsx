@@ -20,14 +20,14 @@ export function MobileActionBar() {
           className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-900"
         >
           <Phone className="h-4 w-4 text-sky-400 shrink-0" aria-hidden="true" />
-          <span>Call 24/7</span>
+          <span>Call</span>
         </a>
         <Link
           href="/contact"
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2.5 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#EA580C]"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] active:scale-[0.98] text-white text-sm font-semibold whitespace-nowrap transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#EA580C]"
         >
           <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Free Quote</span>
+          <span>Contact</span>
         </Link>
       </div>
     </div>

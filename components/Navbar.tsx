@@ -41,7 +41,7 @@ export function Navbar() {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-400" />
             </span>
             <span className="font-medium text-slate-100 truncate">
-              24/7 Live Dispatch Active in {clientConfig.city}
+              {clientConfig.emergencyHours} · {clientConfig.city}
             </span>
           </div>
 
@@ -66,11 +66,11 @@ export function Navbar() {
 
       {/* Sticky Glassmorphism Navigation Bar */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 lg:gap-8">
           {/* Zone 1: Single-line brand wordmark */}
           <Link
             href="/"
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 rounded-lg"
+            className="min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 rounded-lg"
             aria-label={`${clientConfig.companyName} Home`}
           >
             <BrandLogo />
@@ -108,7 +108,7 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Zone 3: Clickable Phone CTA + Book Online */}
+          {/* Zone 3: Clickable Phone CTA + Contact Us */}
           <div className="hidden md:flex items-center gap-4 shrink-0">
             <a
               href={telHref}
@@ -119,9 +119,9 @@ export function Navbar() {
             </a>
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#EA580C]"
+              className="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] active:scale-[0.98] rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#EA580C]"
             >
-              Book Online
+              Contact Us
             </Link>
           </div>
 
@@ -131,7 +131,7 @@ export function Navbar() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-lg text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+            className="md:hidden inline-flex items-center justify-center h-11 w-11 rounded-lg text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -185,9 +185,9 @@ export function Navbar() {
                 <Link
                   href="/contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
+                  className="inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
                 >
-                  Book Online Now
+                  Contact Us
                 </Link>
               </div>
             </motion.div>

@@ -20,7 +20,7 @@ export function ServiceAreaMap() {
             {clientConfig.county} Service Territory Map
           </h3>
           <p className="text-xs text-slate-600">
-            Select a pin to view local dispatch coverage &amp; average ETA
+            Select a pin to view local service coverage
           </p>
         </div>
         <span className="font-mono text-xs font-semibold text-sky-700 tabular-nums shrink-0">
@@ -98,7 +98,7 @@ export function ServiceAreaMap() {
               style={{ left: `${area.mapX}%`, top: `${area.mapY}%` }}
               aria-label={`Inspect ${area.name} dispatch coverage`}
               aria-pressed={isSelected}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+              className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2.5 py-1.5 min-h-[44px] rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                 isSelected
                   ? 'bg-[#EA580C] text-white shadow-lg scale-105 z-20'
                   : 'bg-slate-900/90 text-slate-100 border border-slate-700 hover:border-sky-400 z-10'
@@ -121,7 +121,7 @@ export function ServiceAreaMap() {
           </span>
         </div>
         <span className="font-mono font-semibold text-slate-900 tabular-nums">
-          Avg ETA: {activeArea.etaMinutes} min · ZIP{' '}
+          {activeArea.etaMinutes != null && activeArea.etaMinutes > 0 && `Avg ETA: ${activeArea.etaMinutes} min · `}ZIP{' '}
           {activeArea.zipCodes.split(',')[0].trim()}
         </span>
       </div>

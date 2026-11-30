@@ -1,7 +1,7 @@
 export interface ServiceAreaConfig {
   name: string;
   zipCodes: string;
-  etaMinutes: number;
+  etaMinutes?: number;
   insight: string;
   mapX: number;
   mapY: number;
@@ -27,6 +27,9 @@ export interface ClientPhotos {
   about: string;
   clean: string;
   camera: string;
+  alt?: Partial<Record<'hero' | 'about' | 'clean' | 'camera' | 'pumpout' | 'drainField', string>>;
+  pumpout?: string;
+  drainField?: string;
   gallery: GalleryPhotoSlot[];
 }
 
@@ -62,6 +65,12 @@ export interface ClientConfig {
   insuranceCoverage?: string;
   founderName?: string;
   complianceBadges?: string[];
+  paymentMethods?: string[];
+  enabledServices?: import('@/lib/septicLogic').ServiceId[];
+  guarantees?: string[];
+  serviceWarranties?: Partial<Record<import('@/lib/septicLogic').ServiceId, string>>;
+  maintenancePlan?: { title: string; priceText: string; bullets: string[] };
+  faqs?: { question: string; answer: string }[];
   socialLinks?: SocialLinks;
   stateNote?: string;
   reviews: ClientReview[];

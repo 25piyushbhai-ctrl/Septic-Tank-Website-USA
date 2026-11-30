@@ -11,6 +11,9 @@
     "clean": "next clean"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "autoprefixer": "^10.4.21",
     "lucide-react": "^0.553.0",
     "motion": "^12.23.24",

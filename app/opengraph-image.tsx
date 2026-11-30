@@ -7,11 +7,11 @@ export const size = {
 };
 
 export const contentType = 'image/png';
-export const alt = `${clientConfig.companyName} — 24/7 Septic Pumping & Repair in ${clientConfig.city}`;
+export const alt = `${clientConfig.companyName} — Septic Pumping & Repair in ${clientConfig.city}`;
 
 export default function OpenGraphImage() {
-  const subtitle = `Serving ${clientConfig.city} & ${clientConfig.county} with upfront flat-rate pricing and clean-yard workmanship.`;
-  const licenseLabel = `Licensed & Insured in ${clientConfig.state}`;
+  const subtitle = `Serving ${clientConfig.city} & ${clientConfig.county} with septic and wastewater services.`;
+  const licenseLabel = clientConfig.licenseNumber || clientConfig.county;
 
   return new ImageResponse(
     (
@@ -62,7 +62,7 @@ export default function OpenGraphImage() {
                 letterSpacing: '0.02em',
               }}
             >
-              {'24/7 Septic Pumping & Emergency Repair'}
+              {'Septic Pumping & Repair'}
             </span>
           </div>
 
